@@ -16,7 +16,7 @@ function loadCharacterModules() {
 }
 export interface AgentCharacterProps extends Omit<AgentAvatarProps, "pose"> {
   state?: CharacterState;
-  motion?: "auto" | "still";
+  motion?: "auto" | "still" | "pointer";
   transitionStates?: boolean;
   trackingRegion?: RefObject<HTMLElement | null>;
   trackingScope?: "region" | "page";
@@ -33,7 +33,7 @@ export function AgentCharacter({ agent, appearance, size = 256, state = "idle", 
   const owners = useSyncExternalStore(slots.subscribe, slots.getSnapshot, slots.getSnapshot);
   const ownsSlot = owners.has(slotId.current);
   const [visible, setVisible] = useState(false), [reduced, setReduced] = useState(true), [failed, setFailed] = useState(false), [ready, setReady] = useState(false);
-  const active = !identity.customAvatarAssetId && visible && !reduced && !failed && motion === "auto" && state !== "rest";
+  const active = !identity.customAvatarAssetId && visible && !reduced && !failed && motion !== "still" && state !== "rest";
   useEffect(() => {
     if (typeof matchMedia !== "function" || typeof IntersectionObserver !== "function") return;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -55,12 +55,12 @@ export function AgentCharacter({ agent, appearance, size = 256, state = "idle", 
       if (disposed || !host.current) return;
       player.current = runtime.createCharacter(host.current, library.characterDefinition(identity, muted), {
         animation: library.animationId(state), trackingRegion: trackingRegion?.current ?? root.current ?? undefined,
-        followCursor, followRotation, trackingScope, displaySize: size, onError: () => setFailed(true),
+        followCursor, followRotation, trackingScope, pointerOnly: motion === "pointer", displaySize: size, onError: () => setFailed(true),
       });
       setReady(true);
     }).catch(() => { if (!disposed) setFailed(true); });
     return () => { disposed = true; player.current?.destroy(); player.current = null; setReady(false); };
-  }, [active, ownsSlot, trackingRegion, trackingScope, size, followCursor, followRotation]);
+  }, [active, ownsSlot, trackingRegion, trackingScope, size, followCursor, followRotation, motion]);
   useEffect(() => {
     if (!player.current) return;
     void loadCharacterModules().then(([, library]) => {

@@ -130,7 +130,7 @@ describe("AgentConversationSidebar row kebab menu", () => {
     renderSidebar();
     expect(live).toHaveBeenCalledTimes(1);
     expect(live.mock.calls[0]?.[0]).toMatchObject({
-      agent: { id: "agent-1" }, trackingScope: "page", followCursor: true, size: 40,
+      agent: { id: "agent-1" }, trackingScope: "page", followCursor: true, size: 40, motion: "pointer",
     });
   });
 

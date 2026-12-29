@@ -219,8 +219,9 @@ export function createLinkPreviewPageLoader(client: QueryClient, context: LinkPr
 
   const busy = () => client.isFetching({ predicate: query => query.queryKey[0] !== "link-preview" }) > 0;
   function scheduleIdle() {
-    if (disposed || cancelIdle || hydrating || active >= PAGE_CONCURRENCY || !environment.loaded() || busy()
-      || ![...links.values()].some(shouldRefreshOnIdle)) return;
+    // Every query notification reaches here. Only scan the query cache if a preview needs work.
+    if (disposed || cancelIdle || hydrating || active >= PAGE_CONCURRENCY || !environment.loaded()
+      || ![...links.values()].some(shouldRefreshOnIdle) || busy()) return;
     cancelIdle = environment.idle(() => {
       cancelIdle = undefined;
       if (disposed || !environment.loaded() || busy()) return;

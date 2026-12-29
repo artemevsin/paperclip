@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { memo, useMemo, useRef } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import type { ConversationTaskHandoff, ConversationTaskHandoffPage, IssueThreadInteraction } from "@paperclipai/shared";
 import { api, detachInflightGet } from "@/api/client";
@@ -87,11 +87,11 @@ export function useLiveChatHandoffIds(scope: string, handoffs: ConversationTaskH
   }, [scope, handoffs, fetched]);
 }
 
-export function CoordinatorChatTaskHandoff({ handoff, animateEntry = false }: { handoff: ConversationTaskHandoff; animateEntry?: boolean }) {
+export const CoordinatorChatTaskHandoff = memo(function CoordinatorChatTaskHandoff({ handoff, animateEntry = false }: { handoff: ConversationTaskHandoff; animateEntry?: boolean }) {
   return <CoordinatorTaskMotion eventId={handoff.id} phase="created" createdAt={handoff.createdAt} animateCreatedEntry={animateEntry}>
     <CoordinatorCreatedTaskLink task={handoff} createdAt={handoff.createdAt} />
   </CoordinatorTaskMotion>;
-}
+});
 
 export function CoordinatorChatHandoffStatus({ query, scroll = false }: { scroll?: boolean; query: ReturnType<typeof useCoordinatorChatTaskHandoffs> }) {
   if (!query.enabled) return null;

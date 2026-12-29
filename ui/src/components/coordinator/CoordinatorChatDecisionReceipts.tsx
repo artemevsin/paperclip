@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import type { DecisionHistoryItem, DecisionHistoryPage } from "@paperclipai/shared";
 import { ArrowUpRight, Check, MessageSquare, RotateCcw, X } from "lucide-react";
@@ -40,7 +40,7 @@ export function useCoordinatorChatDecisionReceipts(issueId: string | null, conve
   return { ...query, receipts, enabled: active };
 }
 
-export function CoordinatorChatDecisionReceipt({ receipt }: { receipt: DecisionHistoryItem }) {
+export const CoordinatorChatDecisionReceipt = memo(function CoordinatorChatDecisionReceipt({ receipt }: { receipt: DecisionHistoryItem }) {
   const Icon = receipt.outcome === "answered" ? MessageSquare : receipt.outcome === "changes_requested" ? RotateCcw : receipt.outcome === "rejected" ? X : Check;
   return <Link to={receipt.href} className="coordinator-decision-receipt" data-testid="coordinator-chat-decision-receipt">
     <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -51,7 +51,7 @@ export function CoordinatorChatDecisionReceipt({ receipt }: { receipt: DecisionH
     <CoordinatorRelativeTime value={receipt.resolvedAt} className="shrink-0 text-xs text-muted-foreground" />
     <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
   </Link>;
-}
+});
 
 export function CoordinatorChatReceiptStatus({ query, scroll = false }: { scroll?: boolean; query: ReturnType<typeof useCoordinatorChatDecisionReceipts> }) {
   if (!query.enabled) return null;

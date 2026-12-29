@@ -35,6 +35,21 @@ async function settle() { await vi.advanceTimersByTimeAsync(1); }
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => { disposers.splice(0).forEach(dispose => dispose()); vi.useRealTimers(); });
 describe("page link enrichment", () => {
+  it("skips cache scans on chat updates when no preview needs work", async () => {
+    const f = fixture();
+    f.loader.register(target);
+    f.loaded();
+    await settle();
+    f.runIdle();
+    await settle();
+    expect(f.context.load).toHaveBeenCalledTimes(1);
+    const scan = vi.spyOn(f.client, "isFetching").mockImplementation(() => {
+      throw new Error("Unrelated chat update scanned the query cache");
+    });
+    for (let i = 0; i < 500; i++) f.client.setQueryData(["issues", "detail", i], i);
+    scan.mockRestore();
+  });
+
   it("hydrates duplicate links in one batch before load, then reuses fresh status without a provider request", async () => {
     const f = fixture();
     f.context.readCached.mockResolvedValue({ results: { [target.canonicalUrl]: result } });
